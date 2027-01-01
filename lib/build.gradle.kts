@@ -37,11 +37,8 @@ android {
         }
     }
 
-    sourceSets["main"].apply {
-        jniLibs.srcDirs("src/main/libs")
-        assets.srcDirs("src/main/assets")
-    }
-
+    // Avoid sourceSets["main"] in AGP 9.2.x (Issue #550220873 ClassCastException);
+    // mpv-lib.sh stages stripped .so files into the default src/main/jniLibs/ directory.
     buildFeatures {
         buildConfig = true
     }

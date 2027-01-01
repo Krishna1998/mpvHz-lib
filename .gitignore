@@ -3,6 +3,7 @@
 build/
 lib/build/
 lib/src/main/libs/
+lib/src/main/jniLibs/
 lib/src/main/obj/
 lib/src/main/assets/cacert.pem
 ndk.properties

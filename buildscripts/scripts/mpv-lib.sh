@@ -8,7 +8,7 @@ API_LEVEL="${API_LEVEL:-28}"
 VERSION="${MPV_VERSION:-1.0.0}"
 
 if [ "$1" == "clean" ]; then
-	rm -rf lib/src/main/libs lib/src/main/obj lib/build
+	rm -rf lib/src/main/libs lib/src/main/jniLibs lib/src/main/obj lib/build
 	exit 0
 elif [ "$1" != "build" ]; then
 	exit 255
@@ -36,9 +36,12 @@ PREFIX32="$prefix32" PREFIX64="$prefix64" PREFIX_X86="$prefix_x86" PREFIX_X64="$
 MPV_API_LEVEL="$API_LEVEL" \
 ndk-build -C lib/src/main -j"$cores"
 
-# Strip all packaged .so binaries for lean AARs
+# Strip all packaged .so binaries and stage into default AGP jniLibs/ dir
 STRIP_BIN="${STRIP:-llvm-strip}"
 find lib/src/main/libs -name '*.so' -type f -print0 | xargs -0 -r "$STRIP_BIN" --strip-unneeded
+rm -rf lib/src/main/jniLibs
+mkdir -p lib/src/main/jniLibs
+cp -a lib/src/main/libs/. lib/src/main/jniLibs/
 
 # Copy Mozilla CA bundle for HTTPS playback
 if [ -f buildscripts/deps/cacert.pem ]; then
