@@ -76,7 +76,7 @@ dependencies {
 }
 
 val exportReleaseAar by tasks.registering(Copy::class) {
-    dependsOn("assembleRelease")
+    mustRunAfter("assembleRelease")
     from(layout.buildDirectory.file("outputs/aar/lib-release.aar"))
     into(layout.buildDirectory.dir("outputs/aar"))
     rename { aarFileName }

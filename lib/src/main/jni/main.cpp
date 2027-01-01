@@ -46,15 +46,15 @@ static void prepare_environment(JNIEnv *env, jobject appctx) {
 
     av_jni_set_java_vm(g_vm, nullptr);
 
+    jobject old_appctx = global_appctx;
+    global_appctx = appctx ? env->NewGlobalRef(appctx) : nullptr;
     if (global_appctx) {
-        env->DeleteGlobalRef(global_appctx);
-        global_appctx = nullptr;
+        av_jni_set_android_app_ctx(global_appctx, nullptr);
+    } else if (old_appctx) {
+        av_jni_set_android_app_ctx(nullptr, nullptr);
     }
-    if (appctx) {
-        global_appctx = env->NewGlobalRef(appctx);
-        if (global_appctx) {
-            av_jni_set_android_app_ctx(global_appctx, nullptr);
-        }
+    if (old_appctx) {
+        env->DeleteGlobalRef(old_appctx);
     }
 
     init_methods_cache(env);

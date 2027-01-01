@@ -78,11 +78,15 @@ jobs:
 
       - name: Stage prebuilt artifacts
         run: |
-          mkdir -p staged/prefix/${{ matrix.variant }}/${{ matrix.arch }}
-          cp -a "buildscripts/prefix/${{ matrix.variant }}/${{ matrix.arch }}/lib" \
-            "staged/prefix/${{ matrix.variant }}/${{ matrix.arch }}/"
-          cp -a "buildscripts/prefix/${{ matrix.variant }}/${{ matrix.arch }}/include" \
-            "staged/prefix/${{ matrix.variant }}/${{ matrix.arch }}/"
+          dest="staged/prefix/${{ matrix.variant }}/${{ matrix.arch }}"
+          src="buildscripts/prefix/${{ matrix.variant }}/${{ matrix.arch }}"
+          mkdir -p "$dest/lib" "$dest/include"
+          for so in libmpv.so libavcodec.so libavformat.so libavfilter.so libavutil.so libswscale.so libswresample.so; do
+            cp -L "$src/lib/$so" "$dest/lib/$so"
+          done
+          for inc in mpv libavcodec libavformat libavfilter libavutil libswscale libswresample libplacebo; do
+            [ -d "$src/include/$inc" ] && cp -rL "$src/include/$inc" "$dest/include/"
+          done
           cp buildscripts/deps/cacert.pem staged/cacert.pem
 
       - name: Upload native slice

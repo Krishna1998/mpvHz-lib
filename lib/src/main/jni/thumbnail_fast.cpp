@@ -29,15 +29,15 @@ jni_func(void, setThumbnailJavaVM, jobject appctx) {
     if (env->GetJavaVM(&vm) == JNI_OK && vm) {
         av_jni_set_java_vm(vm, nullptr);
     }
+    jobject old_appctx = g_thumb_appctx;
+    g_thumb_appctx = appctx ? env->NewGlobalRef(appctx) : nullptr;
     if (g_thumb_appctx) {
-        env->DeleteGlobalRef(g_thumb_appctx);
-        g_thumb_appctx = nullptr;
+        av_jni_set_android_app_ctx(g_thumb_appctx, nullptr);
+    } else if (old_appctx) {
+        av_jni_set_android_app_ctx(nullptr, nullptr);
     }
-    if (appctx) {
-        g_thumb_appctx = env->NewGlobalRef(appctx);
-        if (g_thumb_appctx) {
-            av_jni_set_android_app_ctx(g_thumb_appctx, nullptr);
-        }
+    if (old_appctx) {
+        env->DeleteGlobalRef(old_appctx);
     }
     init_methods_cache(env);
 }
