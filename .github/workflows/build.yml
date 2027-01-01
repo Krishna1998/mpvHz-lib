@@ -48,8 +48,9 @@ jobs:
           MPV_ARCH: ${{ matrix.arch }}
         run: buildscripts/include/ci.sh export >>"$GITHUB_ENV"
 
-      - name: Cache native dependency prefix
-        uses: actions/cache@v4
+      - name: Restore native dependency prefix cache
+        id: cache-prefix
+        uses: actions/cache/restore@v4
         with:
           path: gh-cache/
           key: ${{ env.CACHE_IDENTIFIER }}
@@ -64,6 +65,13 @@ jobs:
         env:
           CACHE_FOLDER: ${{ github.workspace }}/gh-cache
         run: buildscripts/include/ci.sh build-prefix
+
+      - name: Save native dependency prefix cache
+        if: steps.cache-prefix.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: gh-cache/
+          key: ${{ env.CACHE_IDENTIFIER }}
 
       - name: Build libmpv
         run: buildscripts/include/ci.sh build-mpv

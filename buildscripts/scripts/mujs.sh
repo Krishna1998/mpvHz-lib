@@ -25,7 +25,8 @@ mkdir -p "$prefix_dir/include" "$prefix_dir/lib/pkgconfig"
 cp mujs.h "$prefix_dir/include/mujs.h"
 cp build/release/libmujs.a "$prefix_dir/lib/libmujs.a"
 
-ver=$(grep -oE 'MUJS_VERSION_MAJOR [0-9]+' mujs.h | awk '{print $2}' || echo "1")
+. ../../include/depinfo.sh
+ver="${v_mujs:-1.3.7}"
 cat >"$prefix_dir/lib/pkgconfig/mujs.pc" <<EOF
 prefix=/usr/local
 exec_prefix=\${prefix}
@@ -34,7 +35,7 @@ includedir=\${prefix}/include
 
 Name: mujs
 Description: Lightweight embeddable JavaScript interpreter
-Version: ${ver}.0
+Version: ${ver}
 Libs: -L\${libdir} -lmujs -lm
 Cflags: -I\${includedir}
 EOF

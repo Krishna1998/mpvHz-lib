@@ -174,10 +174,13 @@ jni_func(jobjectArray, getNativeVersions) {
     char mpv_ver[64];
     snprintf(mpv_ver, sizeof(mpv_ver), "client-api %lu.%lu", api >> 16, api & 0xFFFF);
 
+    char placebo_ver[32];
+    snprintf(placebo_ver, sizeof(placebo_ver), "%d.%d", PL_MAJOR_VER, PL_API_VER);
+
     jobjectArray out = env->NewObjectArray(3, java_String, nullptr);
     jstring j_mpv = new_safe_utf8_string(env, mpv_ver);
     jstring j_ffmpeg = new_safe_utf8_string(env, av_version_info());
-    jstring j_placebo = new_safe_utf8_string(env, PL_VERSION);
+    jstring j_placebo = new_safe_utf8_string(env, placebo_ver);
     env->SetObjectArrayElement(out, 0, j_mpv);
     env->SetObjectArrayElement(out, 1, j_ffmpeg);
     env->SetObjectArrayElement(out, 2, j_placebo);
