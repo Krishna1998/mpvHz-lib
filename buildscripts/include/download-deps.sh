@@ -154,8 +154,25 @@ fi
 # libiconv (static fallback for Android API < 28 so uchardet stays enabled on no-vulkan)
 if [ "$SKIP_LIBICONV" -ne 1 ] && [ ! -d libiconv ]; then
 	mkdir libiconv
-	$WGET "https://ftp.gnu.org/pub/gnu/libiconv/libiconv-${v_libiconv}.tar.gz" -O - | \
-		tar -xz -C libiconv --strip-components=1
+	iconv_tar="${TMPDIR:-/tmp}/libiconv-${v_libiconv}.tar.gz"
+	fetched=0
+	for url in \
+		"https://mirrors.kernel.org/gnu/libiconv/libiconv-${v_libiconv}.tar.gz" \
+		"https://mirror.freedif.org/GNU/libiconv/libiconv-${v_libiconv}.tar.gz" \
+		"https://ftp.gnu.org/pub/gnu/libiconv/libiconv-${v_libiconv}.tar.gz"; do
+		if curl -fsSL --retry 2 --connect-timeout 15 --max-time 90 "$url" -o "$iconv_tar"; then
+			fetched=1
+			break
+		fi
+		echo "Mirror failed ($url), trying next..." >&2
+	done
+	if [ "$fetched" -ne 1 ]; then
+		rm -f "$iconv_tar"
+		echo >&2 "Error: failed to download libiconv-${v_libiconv}.tar.gz from all mirrors"
+		exit 1
+	fi
+	tar -xzf "$iconv_tar" -C libiconv --strip-components=1
+	rm -f "$iconv_tar"
 fi
 
 # libplacebo

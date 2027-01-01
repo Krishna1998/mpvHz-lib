@@ -13,6 +13,23 @@ else
 	exit 255
 fi
 
+iconv_opt=enabled
+extra_meson_args=()
+if [ "$API_LEVEL" -lt 28 ]; then
+	# Bionic libc added iconv in API 28; build static GNU libiconv BEFORE unsetting CC/CXX
+	if [ ! -f "$prefix_dir/lib/libiconv.a" ] || [ ! -f "$prefix_dir/include/iconv.h" ]; then
+		if [ ! -d ../libiconv ]; then
+			echo >&2 "Error: buildscripts/deps/libiconv missing (required for API < 28)"
+			exit 1
+		fi
+		(cd ../libiconv && ../../scripts/libiconv.sh build)
+	fi
+	extra_meson_args+=(
+		"-Dc_args=['-I$prefix_dir/include']"
+		"-Dc_link_args=['-L$prefix_dir/lib', '-Wl,-O1,--icf=safe', '-Wl,-z,max-page-size=16384']"
+	)
+fi
+
 unset CC CXX
 
 # Guard against cached mujs.pc files missing a version string
@@ -45,23 +62,6 @@ Cflags: -I\${includedir}
 EOF
 else
 	vk_opt=disabled
-fi
-
-iconv_opt=enabled
-extra_meson_args=()
-if [ "$API_LEVEL" -lt 28 ]; then
-	# Bionic libc added iconv in API 28; build static GNU libiconv for API < 28 so uchardet works
-	if [ ! -f "$prefix_dir/lib/libiconv.a" ] || [ ! -f "$prefix_dir/include/iconv.h" ]; then
-		if [ ! -d ../libiconv ]; then
-			echo >&2 "Error: buildscripts/deps/libiconv missing (required for API < 28)"
-			exit 1
-		fi
-		(cd ../libiconv && ../../scripts/libiconv.sh build)
-	fi
-	extra_meson_args+=(
-		"-Dc_args=['-I$prefix_dir/include']"
-		"-Dc_link_args=['-L$prefix_dir/lib', '-Wl,-O1,--icf=safe', '-Wl,-z,max-page-size=16384']"
-	)
 fi
 
 meson setup "$build" --cross-file "$prefix_dir/crossfile.txt" \
