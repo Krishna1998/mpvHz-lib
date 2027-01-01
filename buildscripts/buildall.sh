@@ -170,6 +170,11 @@ build () {
 	[ $cleanbuild -eq 1 ] && "$BUILDSCRIPT" clean
 	"$BUILDSCRIPT" build
 	popd
+	# Android NDK provides libc++ (-lc++), never libstdc++ (-lstdc++)
+	if [ -d "$prefix_dir/lib/pkgconfig" ]; then
+		find "$prefix_dir/lib/pkgconfig" -maxdepth 1 -name '*.pc' -type f \
+			-exec sed -i 's/-lstdc++/-lc++/g' {} +
+	fi
 	markbuilt "$1"
 }
 

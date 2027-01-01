@@ -46,6 +46,9 @@ args=(
 	--enable-muxer=mov,matroska,mpegts
 )
 
-../configure "${args[@]}"
+../configure "${args[@]}" || {
+	[ -f ffbuild/config.log ] && tail -n 80 ffbuild/config.log
+	exit 1
+}
 make -j"$cores"
 make DESTDIR="$prefix_dir" install

@@ -31,6 +31,9 @@ ninja -j"$cores"
 DESTDIR="$prefix_dir" ninja install
 
 pc="$prefix_dir/lib/pkgconfig/uchardet.pc"
-if [ -f "$pc" ] && ! grep -q -- '-lc++' "$pc"; then
-	${SED:-sed} -i '/^Libs:/ s|$| -lc++|' "$pc"
+if [ -f "$pc" ]; then
+	${SED:-sed} -i 's/-lstdc++/-lc++/g' "$pc"
+	if ! grep -q -- '-lc++' "$pc"; then
+		${SED:-sed} -i '/^Libs:/ s|$| -lc++|' "$pc"
+	fi
 fi
