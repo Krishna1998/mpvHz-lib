@@ -54,6 +54,6 @@ includedir=\${prefix}/include
 Name: shaderc
 Description: Tools and libraries for Vulkan shader compilation
 Version: 2026.5
-Libs: -L\${libdir} -lshaderc_combined -lc++
+Libs: -L\${libdir} -lshaderc_combined -lc++ -lm
 Cflags: -I\${includedir}
 EOF

@@ -23,6 +23,11 @@ ninja -C "$build" -j"$cores"
 DESTDIR="$prefix_dir" ninja -C "$build" install
 
 pc="$prefix_dir/lib/pkgconfig/rubberband.pc"
-if [ -f "$pc" ] && ! grep -q -- '-lc++' "$pc"; then
-	${SED:-sed} -i '/^Libs:/ s|$| -lc++|' "$pc"
+if [ -f "$pc" ]; then
+	if ! grep -qE '^Libs:.*-lc\+\+([[:space:]]|$)' "$pc"; then
+		${SED:-sed} -i '/^Libs:/ s|$| -lc++|' "$pc"
+	fi
+	if ! grep -qE '^Libs:.*-lm([[:space:]]|$)' "$pc"; then
+		${SED:-sed} -i '/^Libs:/ s|$| -lm|' "$pc"
+	fi
 fi

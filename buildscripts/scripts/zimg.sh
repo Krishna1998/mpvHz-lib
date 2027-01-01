@@ -22,16 +22,19 @@ cd "$build"
 	--host="$ndk_triple" --with-pic \
 	--enable-static --disable-shared \
 	--disable-test \
-	STL_LIBS="-lc++"
+	STL_LIBS="-lc++ -lm"
 
 make -j"$cores"
 make DESTDIR="$prefix_dir" install
 
-# zimg is C++, replace -lstdc++ with -lc++ for Android NDK static linking
+# zimg is C++ and uses libm; ensure -lc++ -lm are present for static consumers (FFmpeg/mpv)
 pc="$prefix_dir/lib/pkgconfig/zimg.pc"
 if [ -f "$pc" ]; then
 	${SED:-sed} -i 's/-lstdc++/-lc++/g' "$pc"
-	if ! grep -q -- '-lc++' "$pc"; then
+	if ! grep -qE '^Libs:.*-lc\+\+([[:space:]]|$)' "$pc"; then
 		${SED:-sed} -i '/^Libs:/ s|$| -lc++|' "$pc"
+	fi
+	if ! grep -qE '^Libs:.*-lm([[:space:]]|$)' "$pc"; then
+		${SED:-sed} -i '/^Libs:/ s|$| -lm|' "$pc"
 	fi
 fi
