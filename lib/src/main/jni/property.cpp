@@ -86,9 +86,9 @@ jni_func(jstring, getPropertyString, jstring jproperty) {
 jni_func(jobject, getPropertyNode, jstring jproperty) {
     mpv_node node{};
     if (common_get_property(env, jproperty, MPV_FORMAT_NODE, &node) < 0) return nullptr;
-    jobject obj = mpv_node_to_java(env, &node);
+    jobject result = mpv_node_to_java(env, &node);
     mpv_free_node_contents(&node);
-    return obj;
+    return result;
 }
 
 jni_func(void, setPropertyInt, jstring jproperty, jint jvalue) {
