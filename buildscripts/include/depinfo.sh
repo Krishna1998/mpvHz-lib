@@ -29,6 +29,7 @@ v_lcms2=lcms2.20
 v_uchardet=v0.0.8
 v_libarchive=v3.8.12
 v_shaderc=v2026.5
+v_libiconv=1.18
 
 ## Pinned git revisions for CI stability (prevents unexpected upstream breakage)
 v_ci_ffmpeg=n9.1

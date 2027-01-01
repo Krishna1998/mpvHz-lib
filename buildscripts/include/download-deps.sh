@@ -5,10 +5,12 @@
 [ -z "$IN_CI" ] && IN_CI=0
 [ -z "$WGET" ] && WGET="wget -q --show-progress"
 SKIP_SHADERC="${SKIP_SHADERC:-0}"
+SKIP_LIBICONV="${SKIP_LIBICONV:-0}"
 
 for arg in "$@"; do
 	case "$arg" in
 		--skip-shaderc) SKIP_SHADERC=1 ;;
+		--skip-libiconv) SKIP_LIBICONV=1 ;;
 	esac
 done
 
@@ -147,6 +149,13 @@ fi
 if [ "$SKIP_SHADERC" -ne 1 ] && [ ! -d shaderc ]; then
 	git clone --depth=1 -b "$v_shaderc" https://github.com/google/shaderc.git shaderc
 	(cd shaderc && python3 utils/git-sync-deps)
+fi
+
+# libiconv (static fallback for Android API < 28 so uchardet stays enabled on no-vulkan)
+if [ "$SKIP_LIBICONV" -ne 1 ] && [ ! -d libiconv ]; then
+	mkdir libiconv
+	$WGET "https://ftp.gnu.org/pub/gnu/libiconv/libiconv-${v_libiconv}.tar.gz" -O - | \
+		tar -xz -C libiconv --strip-components=1
 fi
 
 # libplacebo

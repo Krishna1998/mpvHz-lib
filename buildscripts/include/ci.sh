@@ -29,6 +29,7 @@ case "$1" in
 		msg "Fetching source dependencies ($VARIANT)"
 		dl_args=()
 		[ "$VARIANT" == "no-vulkan" ] && dl_args+=(--skip-shaderc)
+		[ "$VARIANT" == "standard" ] && dl_args+=(--skip-libiconv)
 		./include/download-deps.sh "${dl_args[@]}"
 		exit 0
 		;;
