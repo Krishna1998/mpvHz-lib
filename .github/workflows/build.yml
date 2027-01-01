@@ -16,10 +16,15 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+
 jobs:
   build-native:
     name: Build (${{ matrix.variant }} / ${{ matrix.arch }})
     runs-on: ubuntu-24.04
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -27,9 +32,9 @@ jobs:
         arch: [arm64, armv7l, x86, x86_64]
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           java-version: "17"
           distribution: temurin
@@ -50,7 +55,7 @@ jobs:
 
       - name: Restore native dependency prefix cache
         id: cache-prefix
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: gh-cache/
           key: ${{ env.CACHE_IDENTIFIER }}
@@ -68,7 +73,7 @@ jobs:
 
       - name: Save native dependency prefix cache
         if: steps.cache-prefix.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: gh-cache/
           key: ${{ env.CACHE_IDENTIFIER }}
@@ -90,7 +95,7 @@ jobs:
           cp buildscripts/deps/cacert.pem staged/cacert.pem
 
       - name: Upload native slice
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: native-${{ matrix.variant }}-${{ matrix.arch }}
           path: staged/
@@ -100,15 +105,16 @@ jobs:
     name: Package AAR (${{ matrix.variant }})
     needs: build-native
     runs-on: ubuntu-24.04
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         variant: [standard, no-vulkan]
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           java-version: "17"
           distribution: temurin
@@ -128,7 +134,7 @@ jobs:
         run: buildscripts/include/ci.sh install-sdk
 
       - name: Download all ABI slices
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: native-${{ matrix.variant }}-*
           merge-multiple: true
@@ -142,15 +148,20 @@ jobs:
       - name: Build JNI bridge, strip .so files, assemble AAR
         run: buildscripts/include/ci.sh package-aar
 
+      - name: Verify AAR contract (ABIs, 16KB align, strip, Vulkan, classes)
+        run: |
+          rm -f lib/build/outputs/aar/lib-release.aar
+          aar=$(ls lib/build/outputs/aar/mpvHz-lib-*.aar | head -n 1)
+          buildscripts/include/verify-aar.sh "$aar" "${{ matrix.variant }}"
+
       - name: Generate SHA-256 checksum
         run: |
           cd lib/build/outputs/aar
-          rm -f lib-release.aar
           sha256sum mpvHz-lib-*.aar > sha256sums-${{ matrix.variant }}.txt
           ls -lh
 
       - name: Upload AAR artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: aar-${{ matrix.variant }}
           path: |
@@ -162,9 +173,10 @@ jobs:
     needs: package-aar
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - name: Download AARs
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: aar-*
           merge-multiple: true
@@ -177,7 +189,7 @@ jobs:
           ls -lh dist/
 
       - name: Create Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           generate_release_notes: true
           files: |

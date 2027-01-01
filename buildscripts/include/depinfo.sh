@@ -30,8 +30,13 @@ v_uchardet=v0.0.8
 v_libarchive=v3.8.12
 v_shaderc=v2026.5
 
-## Pinned git revisions for CI stability
+## Pinned git revisions for CI stability (prevents unexpected upstream breakage)
 v_ci_ffmpeg=n9.1
+v_ci_dav1d=5d6387559f488f5f5216b8d057a917979c768e2b
+v_ci_libass=09cf8a213e6e758f65948e6376bde7a1019a0451
+v_ci_libplacebo=8c3c0579afd1fdc42dddc7fc403de715e0b8da68
+v_ci_mpv=26a1e8f889e32208673b7bb6df8fe19ebe656e3b
+v_ci_luajit=b82d612fe6d4d9901e63cb9fb9d7ddd201b03180
 
 ## Dependency tree
 dep_mbedtls=()

@@ -24,6 +24,29 @@ clone_or_keep () {
 	fi
 }
 
+clone_pinned_sha () {
+	local dir=$1 url=$2 sha=$3 submodules=${4:-0}
+	if [ ! -d "$dir" ]; then
+		if [ "$IN_CI" -eq 1 ] && [ -n "$sha" ]; then
+			mkdir -p "$dir"
+			(
+				cd "$dir"
+				git init -q
+				git remote add origin "$url"
+				git fetch --depth=1 origin "$sha"
+				git checkout -q FETCH_HEAD
+				if [ "$submodules" -eq 1 ]; then
+					git submodule update --init --recursive --depth=1
+				fi
+			)
+		else
+			local args=()
+			[ "$submodules" -eq 1 ] && args+=(--recursive)
+			git clone "${args[@]}" "$url" "$dir"
+		fi
+	fi
+}
+
 # mbedtls
 if [ ! -d mbedtls ]; then
 	mkdir mbedtls
@@ -32,7 +55,7 @@ if [ ! -d mbedtls ]; then
 fi
 
 # dav1d
-clone_or_keep dav1d https://github.com/videolan/dav1d.git
+clone_pinned_sha dav1d https://github.com/videolan/dav1d.git "$v_ci_dav1d"
 
 # libxml2
 if [ ! -d libxml2 ]; then
@@ -89,10 +112,10 @@ if [ ! -d fontconfig ]; then
 fi
 
 # libass
-clone_or_keep libass https://github.com/libass/libass.git
+clone_pinned_sha libass https://github.com/libass/libass.git "$v_ci_libass"
 
 # LuaJIT
-clone_or_keep luajit https://github.com/LuaJIT/LuaJIT.git "$v_luajit_branch"
+clone_pinned_sha luajit https://github.com/LuaJIT/LuaJIT.git "$v_ci_luajit"
 
 # MuJS (JavaScript scripting backend)
 if [ ! -d mujs ]; then
@@ -127,14 +150,10 @@ if [ "$SKIP_SHADERC" -ne 1 ] && [ ! -d shaderc ]; then
 fi
 
 # libplacebo
-if [ ! -d libplacebo ]; then
-	args=(--recursive)
-	[ "$IN_CI" -eq 1 ] && args+=(--depth=1 --shallow-submodules)
-	git clone "${args[@]}" https://github.com/haasn/libplacebo.git libplacebo
-fi
+clone_pinned_sha libplacebo https://github.com/haasn/libplacebo.git "$v_ci_libplacebo" 1
 
 # mpv
-clone_or_keep mpv https://github.com/mpv-player/mpv.git
+clone_pinned_sha mpv https://github.com/mpv-player/mpv.git "$v_ci_mpv"
 
 # Mozilla CA bundle (HTTPS TLS verification)
 if [ ! -f cacert.pem ]; then
