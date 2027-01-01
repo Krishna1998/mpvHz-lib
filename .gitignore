@@ -1,0 +1,20 @@
+# Build outputs
+.gradle/
+build/
+lib/build/
+lib/src/main/libs/
+lib/src/main/obj/
+lib/src/main/assets/cacert.pem
+ndk.properties
+local.properties
+
+# Buildscripts state
+buildscripts/deps/
+buildscripts/prefix/
+buildscripts/sdk/
+gh-cache/
+
+# IDE / OS
+.idea/
+*.iml
+.DS_Store
