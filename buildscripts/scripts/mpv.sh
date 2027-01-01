@@ -13,6 +13,16 @@ else
 	exit 255
 fi
 
+# 2x playback-speed stutter backport (upstream mpv PR #18997 + PR #18998):
+# buffered-audio speed history, then software AO queue trim.
+# queue-trim stacks on audio-history, so apply both together when not present.
+if ! git apply --reverse --check ../../patches/mpv-speed-queue-trim.patch 2>/dev/null; then
+	if ! git apply --reverse --check ../../patches/mpv-speed-audio-history.patch 2>/dev/null; then
+		git apply ../../patches/mpv-speed-audio-history.patch
+	fi
+	git apply ../../patches/mpv-speed-queue-trim.patch
+fi
+
 iconv_opt=enabled
 extra_meson_args=()
 if [ "$API_LEVEL" -lt 28 ]; then
